@@ -1,0 +1,130 @@
+MANUAL VALIDATION: INSTRUCTIONS
+
+What this is
+------------
+Our tool calls a Go module "abandoned" if it has had no new release in 2
+years. That rule can be wrong. Some modules are simply finished (small,
+complete, nothing left to fix), and some are still being worked on but
+have not published a release. Your job is to look at {{N}} modules the tool
+called abandoned and say what each one really is. This tells us how much
+to trust our main abandonment number.
+
+You do not need to know Go or read any code.
+
+The tool already gathered clues for every row and made a first guess. In
+most rows you only need to read the clues and agree or disagree. Expect
+about 1 minute per row, and longer only when the clues are unclear.
+Sample drawn on {{ASOF}}.
+
+
+Files
+-----
+  validation_sheet.csv   the spreadsheet you fill in
+  INSTRUCTIONS.txt       this file
+
+
+Opening the sheet
+-----------------
+1. Open validation_sheet.csv in LibreOffice Calc.
+2. In the "Text Import" window, make sure only "Comma" is checked under
+   Separator Options, then click OK.
+3. Optional: View > Freeze Cells > Freeze First Row, so the headers stay
+   visible while you scroll.
+
+
+What to fill in
+---------------
+Fill in only the last two columns. Do not change or reorder the others.
+
+YOUR_ANSWER: type exactly one letter:
+
+  A   Abandoned. The owner stopped working on it, and it is not done.
+  F   Finished. It is complete and works; it just does not need updates.
+  S   Still active. People are still working on it; they just have not
+      published a release in 2 years.
+  ?   Can't tell, even after looking.
+
+YOUR_NOTES: optional, a few words about why (for example "README says
+unmaintained" or "only bot updates"). Notes are most useful for "?" and
+for rows where you disagree with the tool.
+
+
+What the columns mean
+---------------------
+  module                     the module's name
+  github_link                the project page (copy it into a browser)
+  last_release               date of the newest release
+  years_since_release        years from that release to the sample date
+  last_code_push             last time anyone pushed code to GitHub
+  archived                   "yes" if the owner set the repo to read-only
+  readme_says                a quote from the README if it contains a
+                             phrase like "no longer maintained"
+  open_issues_and_prs        open bug reports and change requests
+  recent_issues_unanswered   of the newest open issues filed in the last
+                             2 years, how many got no reply ("3 of 4")
+  newest_open_issue          date of the newest open issue
+  tool_guess                 the tool's guess, using the same letters
+  why_the_tool_guessed_that  the reason for the guess
+
+
+How to decide
+-------------
+Start with tool_guess and its reason. Agree unless something tells you
+otherwise. Use these rules:
+
+Answer A (abandoned) if any of these are true:
+  - archived is "yes"
+  - the README says it is unmaintained, deprecated, or moved elsewhere
+  - people keep filing issues and nobody answers them
+
+Answer F (finished) if all of these are true:
+  - no sign the owner gave up
+  - few or no open issues, and no unanswered complaints
+  - it looks small and does one simple thing
+
+Answer S (still active) if:
+  - real people pushed code in the last year, or the owner answers
+    issues recently
+  - BUT NOT if the only recent changes are automatic updates by bots such
+    as "dependabot" or "renovate". Bots keep running on dead projects.
+    That counts as A or F, not S.
+
+Answer ? only if you looked at the GitHub page and still cannot tell.
+
+
+When to open the GitHub page
+----------------------------
+Open the link only when:
+  - tool_guess is "?"
+  - the readme_says quote is unclear (for example "deprecated" may refer
+    to one function, not the whole project)
+  - the guess is S and you need to check whether the pushes are from bots
+  - the clues seem to disagree with each other
+
+On the page, check:
+  1. The top of the README for a notice about the project's status.
+  2. The "Issues" tab: are recent issues answered by the owner?
+  3. The commit list (click the clock icon with "commits" near the top
+     right of the file list): who made the recent commits? Names ending
+     in "[bot]" are automatic.
+
+Keep each row to a few minutes at most. If you are unsure, answer ? and
+add a note. Don't spend a long time on one row.
+
+
+Saving
+------
+Save with File > Save. When LibreOffice asks, click
+"Use Text CSV Format!" (keep CSV). Do not save as .ods, or the summary
+command cannot read it.
+
+
+When you are done
+-----------------
+Send the sheet back to Wyatt, or run this from the project folder:
+
+  ./godecay validate -summarize validation/validation_sheet.csv
+
+It prints how many rows you answered with each letter, what share of the
+"abandoned" label held up, and how often the tool's guess agreed with
+you. Blank rows are skipped, so you can run it partway through.
